@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMS — контроль портфеля проектов цифровизации</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>SMS</h1>
+    <p>Контроль исполнения портфеля проектов цифровизации</p>
+  </div>
+  <p class="meta"><span class="demo">Демо-данные, ведомства и проекты вымышлены</span> Отчётная дата: <b id="report-date"></b></p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="portfolio" aria-selected="true">Портфель</button>
+  <button role="tab" data-tab="signals" aria-selected="false">Сигналы <span id="signals-count" class="count"></span></button>
+  <button role="tab" data-tab="register" aria-selected="false">Регистрация проекта</button>
+  <button role="tab" data-tab="quality" aria-selected="false">Данные ведомств</button>
+</nav>
+
+<main>
+  <section id="portfolio" role="tabpanel">
+    <div id="kpi" class="kpi"></div>
+    <div class="toolbar">
+      <label>Ведомство <select id="f-org"></select></label>
+      <label>Статус
+        <select id="f-status">
+          <option value="">Все</option>
+          <option value="ok">В срок и в бюджете</option>
+          <option value="deviation">Есть отклонение</option>
+          <option value="nodata">Нет данных</option>
+          <option value="launched">Запущен</option>
+          <option value="rejected">Не финансируется</option>
+        </select>
+      </label>
+      <button id="export" type="button">Выгрузить отчёт (CSV)</button>
+    </div>
+    <div class="scroll">
+      <table id="projects">
+        <thead><tr>
+          <th>№</th><th>Проект</th><th>Ведомство</th>
+          <th class="num">План, млн тг</th><th class="num">Прогноз, млн тг</th><th class="num">Откл.</th>
+          <th>Срок по плану</th><th>Прогноз срока</th><th>Статус</th><th>Обновлено</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="hint">Нажмите на строку, чтобы открыть карточку проекта.</p>
+  </section>
+
+  <section id="signals" role="tabpanel" hidden>
+    <p class="lead">Руководитель получает уведомление в течение одного рабочего дня после отклонения. Если реакции нет дольше пяти рабочих дней, сигнал уходит руководителю следующего уровня.</p>
+    <div class="scroll">
+      <table id="signals-table">
+        <thead><tr><th>Проект</th><th>Ведомство</th><th>Что случилось</th><th>Сигнал отправлен</th><th>Состояние</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="register" role="tabpanel" hidden>
+    <p class="lead">Карточка не сохраняется без обязательных полей. При регистрации система сравнивает функции проекта с реестром систем и портфелем: если совпадение 60% и выше, без решения ИТ-блока проект не получает статус «Готов к финансированию».</p>
+    <form id="reg-form">
+      <div class="grid">
+        <label>Название проекта <input name="name" required></label>
+        <label>Ведомство <select name="org" required></select></label>
+        <label>Руководитель проекта <input name="owner" required></label>
+        <label>Бюджет по плану, млн тг <input name="budgetPlan" type="number" min="1" step="1" required></label>
+        <label>Начало <input name="start" type="date" required></label>
+        <label>Срок по плану <input name="plannedEnd" type="date" required></label>
+        <label class="wide">Цель проекта для пользователя <input name="goal" required></label>
+        <label>Показатель эффекта <input name="metric" required placeholder="Например: время получения услуги, мин"></label>
+        <label>Целевое значение <input name="target" type="number" step="any" required></label>
+      </div>
+      <fieldset>
+        <legend>Функции проекта (выберите хотя бы одну)</legend>
+        <div id="fn-list" class="checks"></div>
+      </fieldset>
+      <div id="dups" aria-live="polite"></div>
+      <p id="reg-error" class="error" role="alert"></p>
+      <button type="submit" class="primary">Сохранить карточку</button>
+      <button type="button" id="reset-added">Сбросить добавленные проекты</button>
+    </form>
+  </section>
+
+  <section id="quality" role="tabpanel" hidden>
+    <p class="lead">Оператор видит, какие ведомства обновляют данные вовремя. Проект без обновления дольше 30 дней получает статус «Нет данных».</p>
+    <div class="scroll">
+      <table id="quality-table">
+        <thead><tr><th>Ведомство</th><th class="num">Проектов в работе</th><th class="num">Обновлены за 30 дней</th><th>Самое старое обновление</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<dialog id="card"></dialog>
+
+<script src="logic.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
